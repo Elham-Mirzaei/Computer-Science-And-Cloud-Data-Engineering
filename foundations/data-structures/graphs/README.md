@@ -1,105 +1,66 @@
-# Day 9 — Graph Traversal: BFS and DFS
+## Day 10 – Shortest Paths and Dijkstra's Algorithm
 
-## 9. What Is Graph Traversal?
+### 1. What is Dijkstra's Algorithm?
 
-Graph traversal is the process of visiting vertices in a graph systematically.
+Dijkstra's algorithm finds the shortest (lowest-cost) path between a starting vertex and other vertices in a weighted graph.
 
-The two main traversal algorithms are:
+It works with **non-negative edge weights**.
 
-- **BFS (Breadth-First Search):** Explores neighbours level by level.
-- **DFS (Depth-First Search):** Explores one path as deeply as possible before backtracking.
+### 2. Key Concepts
 
-Both algorithms use a `visited` set to avoid processing vertices more than once.
+- **Weighted graph:** A graph where edges have numerical costs.
+- **Distance:** The currently known lowest cost from the start vertex.
+- **Infinity:** Represents a vertex whose distance is not yet known.
+- **Relaxation:** Updating a distance when a cheaper path is discovered.
+- **Visited set:** Tracks vertices whose shortest distances have been finalized.
+- **Previous dictionary:** Stores the predecessor of each vertex to reconstruct the shortest path.
 
-## 10. Breadth-First Search (BFS)
+### 3. How the Algorithm Works
 
-BFS uses a **Queue (FIFO — First In, First Out)**.
+1. Set the starting vertex's distance to `0`.
+2. Set all other distances to infinity.
+3. Select the unvisited vertex with the smallest known distance.
+4. Examine its neighbours.
+5. Calculate possible new distances.
+6. Update distances if a cheaper path is found.
+7. Repeat until the destination is reached or no reachable vertices remain.
+8. Reconstruct the shortest path using the `previous` dictionary.
 
-It explores all immediate neighbours before moving to the next level.
+### 4. Example
 
-Python implementation:
+For the following routes:
 
-```python
-from collections import deque
+- A → B → D: cost = 5 + 2 = 7
+- A → C → D: cost = 2 + 3 = 5
 
-def bfs(graph, start):
-    visited = set()
-    queue = deque([start])
-    visited.add(start)
+The shortest path is:
 
-    while queue:
-        current = queue.popleft()
-        print(current)
+`A → C → D`
 
-        for neighbor in graph[current]:
-            if neighbor not in visited:
-                visited.add(neighbor)
-                queue.append(neighbor)
-```
+Total cost: `5`
 
-## 11. Depth-First Search (DFS)
+### 5. Python Implementation
 
-DFS uses a **Stack (LIFO — Last In, First Out)**.
+Implementation: `dijkstra.py`
 
-It explores one path deeply before backtracking.
+The function returns the shortest path as a list of vertices. It returns `None` if the destination is unreachable.
 
-Python implementation:
+### 6. Complexity
 
-```python
-def dfs(graph, start):
-    visited = set()
-    stack = [start]
+For our implementation using a linear scan to select the next vertex:
 
-    while stack:
-        current = stack.pop()
+- **Time:** O(V² + E), approximately O(V²).
+- **Space:** O(V).
 
-        if current not in visited:
-            visited.add(current)
-            print(current)
+A priority queue can improve the time complexity to O((V + E) log V).
 
-            for neighbor in reversed(graph[current]):
-                if neighbor not in visited:
-                    stack.append(neighbor)
-```
+### 7. BFS vs. Dijkstra
 
-Using `reversed()` ensures that the first neighbour in the adjacency list is explored first.
+| Algorithm | Purpose |
+|---|---|
+| BFS | Finds the path with the fewest edges in an unweighted graph. |
+| Dijkstra | Finds the lowest-cost path in a weighted graph with non-negative weights. |
 
-## 12. BFS vs. DFS
+### Key Takeaway
 
-| Property | BFS | DFS |
-|---|---|---|
-| Data structure | Queue | Stack |
-| Processing order | Level by level | Deepest path first |
-| Shortest path in unweighted graph | Guaranteed | Not guaranteed |
-| Time complexity | O(V + E) | O(V + E) |
-| Space complexity | O(V) | O(V) |
-
-Where:
-- V = Number of vertices.
-- E = Number of edges.
-
-These complexities assume an adjacency-list representation.
-
-## 13. When to Use BFS and DFS
-
-**BFS:**
-- Finding the shortest path in an unweighted graph.
-- Exploring nodes by distance from a starting vertex.
-- Finding nearby connections.
-
-**DFS:**
-- Exploring all reachable vertices.
-- Detecting cycles.
-- Finding connected components.
-- Exploring directory structures.
-- Solving maze and backtracking problems.
-
-## 14. Key Takeaways
-
-- BFS uses a queue and follows FIFO.
-- DFS uses a stack and follows LIFO.
-- Both algorithms use a visited set.
-- BFS finds shortest paths in unweighted graphs.
-- DFS explores deeply before backtracking.
-- Both have O(V + E) time complexity with adjacency lists.
-- A traversal starting from one vertex only visits vertices reachable from that starting vertex.
+BFS optimizes the number of edges. Dijkstra optimizes the total path cost.
