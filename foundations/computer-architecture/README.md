@@ -14,16 +14,18 @@
 | Component | Characteristics |
 |---|---|
 | CPU Registers | Extremely fast, very small storage inside the CPU |
-| CPU Cache | Very fast memory that keeps frequently or recently accessed data close to the CPU |
+| CPU Cache | Very fast memory that keeps copies of frequently or recently accessed data close to the CPU |
 | RAM | Fast, temporary working memory |
 | SSD / HDD | Persistent storage with larger capacity |
 
 ### CPU Cache Levels
+
 - **L1:** Smallest and fastest cache.
 - **L2:** Larger but slower than L1.
 - **L3:** Larger and generally slower than L1 and L2; often shared between CPU cores.
 
 ### Locality of Reference
+
 - **Temporal locality:** Recently accessed data is likely to be accessed again.
 - **Spatial locality:** Nearby memory locations are likely to be accessed soon.
 
@@ -52,45 +54,52 @@
 
 **Status:** Completed
 
-**Next topic:** CPU Cores, Threads, and Clock Speed.
+---
 
+# Day 32 — CPU Cores, Threads and Parallel Processing
 
-## CPU Cores, Threads and Parallel Processing
+## 1. CPU Cores and Threads
 
-### CPU Cores and Threads
 - A CPU core is a physical processing unit capable of executing instructions.
 - Hardware threads allow a physical core to manage multiple execution contexts.
 - More cores can enable more parallel execution, but do not automatically make every program faster.
 - Clock speed measures CPU cycles per second (Hz).
 - CPU performance depends on both clock speed and instructions per cycle (IPC).
 
-### Concurrency vs. Parallelism
+## 2. Concurrency vs. Parallelism
+
 - **Concurrency:** Multiple tasks make progress during overlapping periods.
 - **Parallelism:** Multiple tasks execute simultaneously.
 
-### Python Threading and Multiprocessing
+## 3. Python Threading and Multiprocessing
+
 - Conventional GIL-enabled CPython allows only one thread at a time to execute Python bytecode within a process.
 - Threading is useful for I/O-bound tasks, such as downloading files or querying APIs.
 - Multiprocessing uses separate processes, each with its own interpreter and GIL.
 - Multiprocessing can execute CPU-bound Python tasks in parallel across CPU cores.
 - Multiprocessing introduces overhead from process creation and data communication.
 
-### Practical Implementation
+## 4. Practical Implementation
+
 Implemented in `parallel_processing.py`:
+
 - Dividing a list into smaller chunks.
 - Creating a process pool with `multiprocessing.Pool`.
 - Distributing work using `pool.map()`.
 - Collecting and combining partial results.
 - Inspecting process IDs using `os.getpid()`.
 
-### Key Takeaway
+## 5. Key Takeaway
+
 Choose threading primarily for I/O-bound workloads and multiprocessing for CPU-bound workloads. The best approach depends on the actual bottleneck and overhead.
 
+**Status:** Completed
 
+---
 
-## Day 33 — Instruction Execution & CPU Performance
+# Day 33 — Instruction Execution & CPU Performance
 
-### 1. CPU Instruction Cycle
+## 1. CPU Instruction Cycle
 
 A CPU executes instructions through three basic stages:
 
@@ -98,7 +107,7 @@ A CPU executes instructions through three basic stages:
 2. **Decode:** The Control Unit (CU) interprets the instruction.
 3. **Execute:** The CPU performs the operation. The Arithmetic Logic Unit (ALU) handles arithmetic and logical operations.
 
-### 2. Python Execution Model
+## 2. Python Execution Model
 
 - Python source code is compiled into Python bytecode by CPython.
 - The Python interpreter executes the bytecode.
@@ -106,7 +115,7 @@ A CPU executes instructions through three basic stages:
 
 **Python bytecode is not the same as CPU machine code.**
 
-### 3. CPU Performance
+## 3. CPU Performance
 
 Execution time depends on three important factors:
 
@@ -118,21 +127,22 @@ Execution\ Time = \frac{Instruction\ Count \times CPI}{Clock\ Rate}
 - **CPI (Cycles Per Instruction):** Average number of clock cycles required per instruction.
 - **Clock Rate:** Number of CPU cycles per second.
 
-Lower instruction count, lower CPI, or higher clock rate can reduce execution time.
+Lower instruction count, lower CPI, or higher clock rate can reduce execution time, assuming other factors remain constant.
 
-### 4. CPU and Memory Bottlenecks
+## 4. CPU and Memory Bottlenecks
 
 A faster CPU does not automatically make every program faster.
 
 Programs may spend time waiting for data from RAM. This is a memory bottleneck.
 
 Performance can improve through:
+
 - Efficient algorithms.
 - Cache-friendly memory access.
 - Data locality.
 - Batching and reducing unnecessary memory access.
 
-### 5. Temporal and Spatial Locality
+## 5. Temporal and Spatial Locality
 
 **Temporal locality:** Recently accessed data is likely to be accessed again soon.
 
@@ -144,7 +154,7 @@ Example: Iterating sequentially through an array.
 
 CPU caches take advantage of these access patterns to reduce slower RAM accesses.
 
-### 6. Practical Experiment — Cache Locality
+## 6. Practical Experiment — Cache Locality
 
 File: `cache_locality.py`
 
@@ -168,3 +178,164 @@ NumPy arrays use row-major (C-style) storage by default.
 This demonstrates how memory layout and spatial locality can influence performance.
 
 *Note: Benchmark results depend on hardware, Python overhead, cache state, and system activity. They are experimental observations, not universal performance guarantees.*
+
+**Status:** Completed
+
+---
+
+# Day 34 — CPU Registers & Cache Memory
+
+## 1. CPU Registers
+
+Registers are tiny, extremely fast storage locations inside the CPU.
+
+They hold values, addresses, and instructions that the CPU needs immediately.
+
+Common register types:
+
+| Register | Purpose |
+|---|---|
+| Program Counter (PC) | Holds the address of the next instruction to fetch |
+| Instruction Register (IR) | Holds the current instruction |
+| General-purpose registers | Hold data and intermediate results |
+| Stack Pointer (SP) | Points to the current top of the stack |
+
+## 2. CPU Cache
+
+CPU cache is fast memory located on or very close to the CPU. It stores copies of data from RAM that the CPU may need again.
+
+Cache reduces the need to repeatedly access slower RAM.
+
+### Cache Hits and Misses
+
+- **Cache hit:** Requested data is found at the cache level being checked.
+- **Cache miss:** Requested data is not found at that level, so the CPU checks another level.
+
+In a simplified cache hierarchy:
+
+1. CPU checks L1.
+2. If there is a miss, it checks L2.
+3. If there is another miss, it checks L3.
+4. If all cache levels miss, the data must be retrieved from RAM.
+
+An L1 miss does not necessarily mean RAM access. The data may still be found in L2 or L3.
+
+## 3. Cache Hit Rate
+
+Cache hit rate measures how often requested data is found in a particular cache level.
+
+Example:
+
+An L1 hit rate of 95% means that 95 out of 100 memory requests are found in L1.
+
+The remaining requests are L1 misses and must be checked at lower levels.
+
+Overall performance also depends on L2 and L3 hit rates and the latency of accessing RAM.
+
+## 4. Registers vs. CPU Cache
+
+| | Registers | CPU Cache |
+|---|---|---|
+| Location | Inside CPU core | On or close to CPU |
+| Stores | Immediate values and CPU state | Copies of RAM data |
+| Size | Extremely small | Larger |
+| Speed | Fastest | Very fast, but slower than registers |
+| Managed by | CPU instructions and compiler | Hardware automatically |
+
+**Mental model:**
+
+- Registers are like the values the CPU is holding in its hands.
+- Cache is like a nearby shelf containing data the CPU may need again.
+
+## 5. Key Takeaway
+
+Registers hold the values the CPU is working with immediately, while cache helps avoid repeated access to slower RAM.
+
+**Status:** Completed
+
+---
+
+# Day 35 — RAM & Virtual Memory
+
+## 1. RAM (Random Access Memory)
+
+RAM is the computer's main working memory.
+
+- Holds active program instructions and data.
+- Allows the CPU to access working data much faster than persistent storage.
+- Is volatile memory: its contents are lost when power is turned off.
+- Has limited physical capacity.
+
+## 2. SSD vs. HDD
+
+Both SSDs and HDDs provide persistent storage.
+
+| Component | Characteristics |
+|---|---|
+| HDD | Uses spinning magnetic disks to store data |
+| SSD | Uses flash memory and is generally much faster than an HDD |
+
+An SSD is persistent storage, not a replacement for RAM.
+
+## 3. Virtual Memory
+
+Virtual memory is a memory-management mechanism that gives each process its own virtual address space.
+
+The operating system and hardware translate virtual addresses into physical memory addresses.
+
+Virtual memory allows processes to use an address space that is independent of the actual physical RAM layout.
+
+When RAM is under pressure, the operating system may move less-active memory pages to storage.
+
+Examples:
+
+- Windows: Page file
+- Linux: Swap space
+
+## 4. Pages and Page Faults
+
+Memory is managed in fixed-size blocks called **pages**.
+
+- A page table helps map virtual addresses to physical memory.
+- A **page fault** occurs when a process accesses a virtual memory page that is not currently mapped as present in physical RAM.
+- The operating system handles the fault and makes the required page available.
+
+Not every page fault requires SSD access. Some can be resolved without reading data from storage.
+
+## 5. Swapping and Thrashing
+
+When the operating system moves memory pages between RAM and storage, paging or swapping is involved.
+
+Storage access is much slower than RAM access.
+
+If the system constantly moves pages between RAM and storage because of insufficient physical memory, it can experience **thrashing**.
+
+Thrashing can severely reduce system performance.
+
+## 6. Memory Efficiency in Data Engineering
+
+When processing a dataset larger than the available RAM, loading the entire dataset into memory may be inefficient or impossible.
+
+A better approach is often **batch processing**:
+
+1. Read a portion of the dataset.
+2. Process the portion.
+3. Write the result.
+4. Release memory when it is no longer needed.
+5. Continue with the next portion.
+
+Batch processing helps control memory usage and reduces the likelihood of excessive paging.
+
+## 7. Key Takeaways
+
+- RAM holds active program data and instructions.
+- Virtual memory provides processes with virtual address spaces and supports memory management.
+- The OS can use storage-backed paging when RAM is insufficient.
+- Accessing data from an SSD is slower than accessing data from RAM.
+- Efficient data processing uses memory carefully, for example through batching.
+
+**Status:** Completed
+
+---
+
+**Next topic:** Day 36 — Operating System Fundamentals
